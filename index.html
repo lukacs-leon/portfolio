@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEON // TEMPLATE_KIT</title>
+  <!-- ===================================================================== -->
+  <!-- [GA4] GOOGLE ANALYTICS 4 — READY FOR GITHUB PAGES                     -->
+  <!-- Uncomment the block below and replace G-XXXXXXXXXX with your ID.      -->
+  <!-- ===================================================================== -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            bg: '#0a0a0c',
+            card: '#111115',
+            surface: '#16161c',
+            borderline: '#26262e',
+            primary: '#e5e7eb',
+            muted: '#9ca3af',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: #0a0a0c;
+      color: #e5e7eb;
+      scroll-behavior: smooth;
+    }
+    /* Subtle architectural grid background */
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(38, 38, 46, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(38, 38, 46, 0.25) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    /* Crosshair / blueprint placeholder pattern */
+    .placeholder-grid {
+      background-color: #0e0e12;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    /* Subtle Google Translate cleanup */
+    .goog-te-gadget {
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 11px !important;
+      color: #9ca3af !important;
+    }
+    .goog-te-combo {
+      background-color: #16161c !important;
+      color: #e5e7eb !important;
+      border: 1px solid #26262e !important;
+      border-radius: 6px !important;
+      padding: 4px 8px !important;
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 11px !important;
+      outline: none !important;
+    }
+    .goog-logo-link, .goog-te-gadget span {
+      display: none !important;
+    }
+    /* Toast animation */
+    #toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen grid-bg selection:bg-zinc-700 selection:text-white">
+  <!-- ===================================================================== -->
+  <!-- STICKY TOP HEADER BAR                                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-[#0a0a0c]/90 backdrop-blur-md border-b border-[#26262e]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-2.5 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"></div>
+        <span class="font-mono text-sm sm:text-base font-semibold tracking-tight text-[#e5e7eb]">
+          LEON <span class="text-zinc-500">//</span> TEMPLATE_KIT
+        </span>
+      </div>
+      <!-- Status + Language Telemetry + Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-mono">
+        <!-- System / GA4 status -->
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#26262e] bg-[#111115] text-zinc-400">
+          <span class="text-emerald-400">SYS:</span> READY
+          <span class="text-zinc-600">|</span>
+          <span class="text-zinc-300">GA4:</span> SLOT_READY
+        </span>
+        <!-- Real-time browser language readout -->
+        <span id="lang-readout" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#26262e] bg-[#111115] text-zinc-400">
+          <span class="text-zinc-500">LOC:</span>
+          <span id="detected-lang" class="text-zinc-200">--</span>
+        </span>
+        <!-- EN / HU / AUTO Switcher -->
+        <div class="inline-flex items-center rounded-md border border-[#26262e] bg-[#111115] p-0.5">
+          <button onclick="setLanguageMode('en')" id="btn-lang-en" class="px-2 py-1 rounded text-[11px] transition-colors bg-zinc-800 text-white">EN</button>
+          <button onclick="setLanguageMode('hu')" id="btn-lang-hu" class="px-2 py-1 rounded text-[11px] transition-colors text-zinc-400 hover:text-zinc-200">HU</button>
+          <button onclick="setLanguageMode('auto')" id="btn-lang-auto" class="px-2 py-1 rounded text-[11px] transition-colors text-zinc-400 hover:text-zinc-200">AUTO</button>
+        </div>
+        <!-- Google Translate toggle -->
+        <button onclick="toggleTranslate()" class="px-2.5 py-1 rounded-md border border-[#26262e] bg-[#111115] text-zinc-300 hover:border-zinc-500 hover:text-white transition-colors">
+          G_TRANS
+        </button>
+      </div>
+    </div>
+    <!-- Collapsible Google Translate Container -->
+    <div id="translate-drawer" class="hidden border-t border-[#26262e] bg-[#111115]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <span class="text-zinc-400">
+          // Embedded Google Translate widget (loads client-side when opened)
+        </span>
+        <div id="google_translate_element" class="min-h-[26px] flex items-center"></div>
+      </div>
+    </div>
+  </header>
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT: MODULAR TEMPLATE LIBRARY                                -->
+  <!-- ===================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 sm:space-y-16">
+    <!-- Intro Note -->
+    <div class="rounded-xl border border-[#26262e] bg-[#111115]/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="font-mono text-xs text-zinc-400 tracking-wide uppercase">
+          [00] LIBRARY_README
+        </p>
+        <p class="text-sm text-zinc-300 max-w-2xl" data-i18n="readme_text">
+          Modular dark-mode building blocks ready for GitHub Pages. Tap <span class="font-mono text-zinc-100">"Copy Block HTML"</span> on any section below to grab the standalone markup, swap in your text, and publish.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="copyAllTemplates()" class="px-3.5 py-2 rounded-lg border border-[#26262e] bg-[#16161c] hover:border-zinc-500 text-xs font-mono text-zinc-200 transition-colors">
+          COPY_PAGE_INFO
+        </button>
+      </div>
+    </div>
+    <!-- =================================================================== -->
+    <!-- [01] HERO BLOCK                                                     -->
+    <!-- =================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-zinc-400 tracking-wider">[01] HERO_BLOCK</span>
+        <button onclick="copyBlock('block-hero')" class="px-3 py-1.5 rounded-md border border-[#26262e] bg-[#111115] hover:border-zinc-500 text-[11px] font-mono text-zinc-300 transition-colors">
+          Copy Block HTML
+        </button>
+      </div>
+      <div id="block-hero">
+        <div class="rounded-2xl border border-[#26262e] bg-[#111115] p-6 sm:p-10 md:p-12 relative overflow-hidden">
+          <!-- Subtle top-right geometric accent -->
+          <div class="hidden sm:block absolute top-6 right-6 font-mono text-[11px] text-zinc-600 select-none">
+            + — +<br />
+            | 01 |<br />
+            + — +
+          </div>
+          <div class="max-w-2xl space-y-5">
+            <!-- Status pill -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#26262e] bg-[#16161c] font-mono text-xs text-zinc-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span data-i18n="hero_status">Available for collaborations</span>
+            </div>
+            <!-- Title -->
+            <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-[#e5e7eb] leading-tight">
+              Lukács Leon
+            </h1>
+            <!-- Tagline -->
+            <p class="text-base sm:text-lg text-[#9ca3af] leading-relaxed" data-i18n="hero_tagline">
+              Builder, problem solver, and curious mind exploring software, physics, and clean minimalist interfaces. Replace this line with your short introduction.
+            </p>
+            <!-- Action buttons -->
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <a href="#block-feature" class="px-5 py-2.5 rounded-lg bg-[#e5e7eb] text-[#0a0a0c] font-medium text-sm hover:bg-white transition-colors">
+                <span data-i18n="hero_cta_primary">View Selected Work</span>
+              </a>
+              <a href="#block-contact" class="px-5 py-2.5 rounded-lg border border-[#26262e] bg-[#16161c] text-[#e5e7eb] font-medium text-sm hover:border-zinc-500 transition-colors">
+                <span data-i18n="hero_cta_secondary">Get in Touch</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =================================================================== -->
+    <!-- [02] SMALL CARDS GRID                                               -->
+    <!-- =================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-zinc-400 tracking-wider">[02] SMALL_CARDS</span>
+        <button onclick="copyBlock('block-small-cards')" class="px-3 py-1.5 rounded-md border border-[#26262e] bg-[#111115] hover:border-zinc-500 text-[11px] font-mono text-zinc-300 transition-colors">
+          Copy Block HTML
+        </button>
+      </div>
+      <div id="block-small-cards">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1 -->
+          <div class="rounded-xl border border-[#26262e] bg-[#111115] p-5 hover:border-zinc-500 transition-colors flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between font-mono text-xs text-zinc-500">
+              <span>01</span>
+              <span>STAT</span>
+            </div>
+            <div>
+              <div class="text-2xl font-semibold text-[#e5e7eb] font-mono">12+</div>
+              <div class="text-xs text-[#9ca3af] mt-1">Mini-projects & experiments</div>
+            </div>
+          </div>
+          <!-- Card 2 -->
+          <div class="rounded-xl border border-[#26262e] bg-[#111115] p-5 hover:border-zinc-500 transition-colors flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between font-mono text-xs text-zinc-500">
+              <span>02</span>
+              <span>STACK</span>
+            </div>
+            <div>
+              <div class="text-lg font-medium text-[#e5e7eb]">Web & Python</div>
+              <div class="text-xs text-[#9ca3af] mt-1">HTML, CSS, JS, automation</div>
+            </div>
+          </div>
+          <!-- Card 3 -->
+          <div class="rounded-xl border border-[#26262e] bg-[#111115] p-5 hover:border-zinc-500 transition-colors flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between font-mono text-xs text-zinc-500">
+              <span>03</span>
+              <span>FOCUS</span>
+            </div>
+            <div>
+              <div class="text-lg font-medium text-[#e5e7eb]">Math & Physics</div>
+              <div class="text-xs text-[#9ca3af] mt-1">Tutoring, modeling, optics</div>
+            </div>
+          </div>
+          <!-- Card 4 -->
+          <div class="rounded-xl border border-[#26262e] bg-[#111115] p-5 hover:border-zinc-500 transition-colors flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between font-mono text-xs text-zinc-500">
+              <span>04</span>
+              <span>LINK</span>
+            </div>
+            <div>
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="text-lg font-medium text-[#e5e7eb] hover:underline">
+                GitHub ↗
+              </a>
+              <div class="text-xs text-[#9ca3af] mt-1">Open-source repositories</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =================================================================== -->
+    <!-- [03] LARGE FEATURE CARD                                             -->
+    <!-- =================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-zinc-400 tracking-wider">[03] LARGE_FEATURE_CARD</span>
+        <button onclick="copyBlock('block-feature')" class="px-3 py-1.5 rounded-md border border-[#26262e] bg-[#111115] hover:border-zinc-500 text-[11px] font-mono text-zinc-300 transition-colors">
+          Copy Block HTML
+        </button>
+      </div>
+      <div id="block-feature">
+        <div class="rounded-2xl border border-[#26262e] bg-[#111115] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <!-- Media side -->
+          <div class="lg:col-span-7 placeholder-grid aspect-video lg:aspect-auto min-h-[240px] flex items-center justify-center relative border-b lg:border-b-0 lg:border-r border-[#26262e]">
+            <div class="text-center font-mono text-xs text-zinc-500 px-4">
+              <div class="text-zinc-400 mb-1">[ IMAGE_PLACEHOLDER ]</div>
+              <div>Recommended: 1200 × 675 (16:9)</div>
+            </div>
+            <span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-[#0a0a0c]/80 border border-[#26262e] font-mono text-[10px] text-zinc-400">
+              FEATURED_01
+            </span>
+          </div>
+          <!-- Content side -->
+          <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div class="space-y-4">
+              <!-- Tags -->
+              <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+                <span class="px-2.5 py-1 rounded-md border border-[#26262e] bg-[#16161c] text-zinc-300">TEMPLATE</span>
+                <span class="px-2.5 py-1 rounded-md border border-[#26262e] bg-[#16161c] text-zinc-300">WEB_APP</span>
+                <span class="px-2.5 py-1 rounded-md border border-[#26262e] bg-[#16161c] text-zinc-300">2026</span>
+              </div>
+              <h2 class="text-2xl font-semibold text-[#e5e7eb] tracking-tight">
+                Project Title Placeholder
+              </h2>
+              <p class="text-sm text-[#9ca3af] leading-relaxed">
+                Use this wide feature card to highlight your flagship project, research note, or astrophotography session. Keep the summary concise and outcome-focused.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[#26262e] flex items-center justify-between">
+              <span class="font-mono text-xs text-zinc-500">STATUS: ACTIVE</span>
+              <a href="#" class="font-mono text-xs text-[#e5e7eb] hover:text-emerald-400 transition-colors">
+                READ_MORE →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =================================================================== -->
+    <!-- [04] SPLIT CONTENT BLOCK                                            -->
+    <!-- =================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-zinc-400 tracking-wider">[04] SPLIT_CONTENT_BLOCK</span>
+        <button onclick="copyBlock('block-split')" class="px-3 py-1.5 rounded-md border border-[#26262e] bg-[#111115] hover:border-zinc-500 text-[11px] font-mono text-zinc-300 transition-colors">
+          Copy Block HTML
+        </button>
+      </div>
+      <div id="block-split" class="space-y-6">
+        <!-- Row A: Text Left, Media Right -->
+        <div class="rounded-2xl border border-[#26262e] bg-[#111115] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-center">
+          <div class="space-y-3">
+            <span class="font-mono text-xs text-zinc-500">SECTION_A // 50_50</span>
+            <h3 class="text-xl font-semibold text-[#e5e7eb]">About the Work</h3>
+            <p class="text-sm text-[#9ca3af] leading-relaxed">
+              This balanced 50/50 block works well for pairing a short explanation with a screenshot, hardware photo, or clean system diagram on the right.
+            </p>
+            <ul class="pt-2 space-y-1.5 font-mono text-xs text-zinc-400">
+              <li>— Minimal dependencies</li>
+              <li>— Responsive on iPad & mobile</li>
+              <li>— Static GitHub Pages ready</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-[#26262e] placeholder-grid aspect-[4/3] flex items-center justify-center font-mono text-xs text-zinc-500">
+            [ DIAGRAM / PHOTO — 4:3 ]
+          </div>
+        </div>
+        <!-- Row B: Media Left, Text Right -->
+        <div class="rounded-2xl border border-[#26262e] bg-[#111115] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-center">
+          <div class="rounded-xl border border-[#26262e] placeholder-grid aspect-[4/3] flex items-center justify-center font-mono text-xs text-zinc-500 order-2 md:order-1">
+            [ SCREENSHOT / MEDIA — 4:3 ]
+          </div>
+          <div class="space-y-3 order-1 md:order-2">
+            <span class="font-mono text-xs text-zinc-500">SECTION_B // ALTERNATING</span>
+            <h3 class="text-xl font-semibold text-[#e5e7eb]">Process & Notes</h3>
+            <p class="text-sm text-[#9ca3af] leading-relaxed">
+              Alternating the media side keeps long single-page portfolios visually calm and readable without adding loud colors or clutter.
+            </p>
+            <div class="pt-2">
+              <a href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#26262e] bg-[#16161c] hover:border-zinc-500 font-mono text-xs text-zinc-200 transition-colors">
+                VIEW_DOCUMENTATION →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =================================================================== -->
+    <!-- [05] IMAGE PLACEHOLDER VARIANTS                                     -->
+    <!-- =================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-zinc-400 tracking-wider">[05] IMAGE_PLACEHOLDERS</span>
+        <button onclick="copyBlock('block-placeholders')" class="px-3 py-1.5 rounded-md border border-[#26262e] bg-[#111115] hover:border-zinc-500 text-[11px] font-mono text-zinc-300 transition-colors">
+          Copy Block HTML
+        </button>
+      </div>
+      <div id="block-placeholders">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <!-- 16:9 -->
+          <div class="md:col-span-5 rounded-xl border border-[#26262e] placeholder-grid aspect-video flex flex-col items-center justify-center relative">
+            <span class="font-mono text-xs text-zinc-300">16:9</span>
+            <span class="font-mono text-[10px] text-zinc-500 mt-1">WIDESCREEN / BANNER</span>
+            <span class="absolute top-2 left-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute top-2 right-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute bottom-2 left-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute bottom-2 right-2.5 font-mono text-[10px] text-zinc-600">+</span>
+          </div>
+          <!-- 4:3 -->
+          <div class="md:col-span-4 rounded-xl border border-[#26262e] placeholder-grid aspect-[4/3] flex flex-col items-center justify-center relative">
+            <span class="font-mono text-xs text-zinc-300">4:3</span>
+            <span class="font-mono text-[10px] text-zinc-500 mt-1">STANDARD / CARD</span>
+            <span class="absolute top-2 left-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute top-2 right-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute bottom-2 left-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute bottom-2 right-2.5 font-mono text-[10px] text-zinc-600">+</span>
+          </div>
+          <!-- 1:1 -->
+          <div class="md:col-span-3 rounded-xl border border-[#26262e] placeholder-grid aspect-square flex flex-col items-center justify-center relative">
+            <span class="font-mono text-xs text-zinc-300">1:1</span>
+            <span class="font-mono text-[10px] text-zinc-500 mt-1">SQUARE / AVATAR</span>
+            <span class="absolute top-2 left-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute top-2 right-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute bottom-2 left-2.5 font-mono text-[10px] text-zinc-600">+</span>
+            <span class="absolute bottom-2 right-2.5 font-mono text-[10px] text-zinc-600">+</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =================================================================== -->
+    <!-- [06] QUOTE / TERMINAL LOG BLOCK                                     -->
+    <!-- =================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-zinc-400 tracking-wider">[06] QUOTE_TERMINAL_LOG</span>
+        <button onclick="copyBlock('block-terminal')" class="px-3 py-1.5 rounded-md border border-[#26262e] bg-[#111115] hover:border-zinc-500 text-[11px] font-mono text-zinc-300 transition-colors">
+          Copy Block HTML
+        </button>
+      </div>
+      <div id="block-terminal">
+        <div class="rounded-xl border border-[#26262e] bg-[#0e0e12] p-5 sm:p-6 font-mono text-xs sm:text-sm space-y-2.5">
+          <div class="flex items-center justify-between border-b border-[#26262e] pb-2.5 mb-3 text-[11px] text-zinc-500">
+            <span>~/notes/principles.log</span>
+            <span>READ_ONLY</span>
+          </div>
+          <p class="text-zinc-400"><span class="text-emerald-400">&gt;</span> "Simplicity is about subtracting the obvious and adding the meaningful."</p>
+          <p class="text-zinc-500"><span class="text-zinc-600">$</span> status --current</p>
+          <p class="text-zinc-300 pl-3">Building modular templates, shipping clean static pages, measuring what matters.</p>
+        </div>
+      </div>
+    </section>
+    <!-- =================================================================== -->
+    <!-- [07] TIMELINE / LIST BLOCK                                          -->
+    <!-- =================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-zinc-400 tracking-wider">[07] TIMELINE_LIST</span>
+        <button onclick="copyBlock('block-timeline')" class="px-3 py-1.5 rounded-md border border-[#26262e] bg-[#111115] hover:border-zinc-500 text-[11px] font-mono text-zinc-300 transition-colors">
+          Copy Block HTML
+        </button>
+      </div>
+      <div id="block-timeline">
+        <div class="rounded-xl border border-[#26262e] bg-[#111115] divide-y divide-[#26262e]">
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#16161c]/60 transition-colors">
+            <div class="flex items-center gap-4">
+              <span class="font-mono text-xs text-zinc-500 w-16 shrink-0">2026</span>
+              <span class="text-sm font-medium text-[#e5e7eb]">Personal Portfolio Template Kit</span>
+            </div>
+            <span class="font-mono text-[11px] text-zinc-400">GitHub Pages + GA4</span>
+          </div>
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#16161c]/60 transition-colors">
+            <div class="flex items-center gap-4">
+              <span class="font-mono text-xs text-zinc-500 w-16 shrink-0">2025</span>
+              <span class="text-sm font-medium text-[#e5e7eb]">Milestone / Project Entry Placeholder</span>
+            </div>
+            <span class="font-mono text-[11px] text-zinc-400">Category</span>
+          </div>
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#16161c]/60 transition-colors">
+            <div class="flex items-center gap-4">
+              <span class="font-mono text-xs text-zinc-500 w-16 shrink-0">2024</span>
+              <span class="text-sm font-medium text-[#e5e7eb]">Education / Earlier Work Placeholder</span>
+            </div>
+            <span class="font-mono text-[11px] text-zinc-400">Archive</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =================================================================== -->
+    <!-- [08] CONTACT / LINK FOOTER BLOCK                                    -->
+    <!-- =================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-zinc-400 tracking-wider">[08] CONTACT_FOOTER</span>
+        <button onclick="copyBlock('block-contact')" class="px-3 py-1.5 rounded-md border border-[#26262e] bg-[#111115] hover:border-zinc-500 text-[11px] font-mono text-zinc-300 transition-colors">
+          Copy Block HTML
+        </button>
+      </div>
+      <div id="block-contact">
+        <footer class="rounded-2xl border border-[#26262e] bg-[#111115] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div class="space-y-1">
+            <h3 class="text-lg font-semibold text-[#e5e7eb]">Let's connect</h3>
+            <p class="text-xs sm:text-sm text-[#9ca3af]">Minimal footer block with one-tap email copy.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+            <button onclick="copyEmail('hello@example.com')" class="px-3.5 py-2 rounded-lg border border-[#26262e] bg-[#16161c] hover:border-zinc-500 text-[#e5e7eb] transition-colors">
+              COPY_EMAIL
+            </button>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg border border-[#26262e] bg-[#16161c] hover:border-zinc-500 text-zinc-300 hover:text-white transition-colors">
+              GITHUB ↗
+            </a>
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg border border-[#26262e] bg-[#16161c] hover:border-zinc-500 text-zinc-300 hover:text-white transition-colors">
+              YOUTUBE ↗
+            </a>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 px-4 py-2.5 rounded-lg border border-[#26262e] bg-[#16161c] text-xs font-mono text-[#e5e7eb] shadow-xl">
+    Copied to clipboard
+  </div>
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: LANGUAGE DETECTION, COPY UTILS, GOOGLE TRANSLATE          -->
+  <!-- ===================================================================== -->
+  <script>
+    // Small sample dictionary for EN / HU / AUTO preview
+    const I18N = {
+      en: {
+        readme_text: 'Modular dark-mode building blocks ready for GitHub Pages. Tap "Copy Block HTML" on any section below to grab the standalone markup, swap in your text, and publish.',
+        hero_status: 'Available for collaborations',
+        hero_tagline: 'Builder, problem solver, and curious mind exploring software, physics, and clean minimalist interfaces. Replace this line with your short introduction.',
+        hero_cta_primary: 'View Selected Work',
+        hero_cta_secondary: 'Get in Touch'
+      },
+      hu: {
+        readme_text: 'Moduláris, sötét módú építőelemek GitHub Pages-hez. Koppints a "Copy Block HTML" gombra bármelyik blokknál, cseréld ki a szöveget, és publikáld.',
+        hero_status: 'Nyitott új együttműködésekre',
+        hero_tagline: 'Fejlesztő, problémamegoldó és kíváncsi elme — szoftver, fizika és letisztult felületek. Cseréld le ezt a sort a saját rövid bemutatkozásodra.',
+        hero_cta_primary: 'Kiemelt projektek',
+        hero_cta_secondary: 'Kapcsolat'
+      }
+    };
+    let translateLoaded = false;
+    // Detect browser language on load
+    function getDetectedLanguage() {
+      const lang = (navigator.languages && navigator.languages.length > 0)
+        ? navigator.languages[0]
+        : (navigator.language || 'en-US');
+      return lang;
+    }
+    function applyTranslations(langCode) {
+      const dict = I18N[langCode] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+    }
+    function setLanguageMode(mode) {
+      ['en', 'hu', 'auto'].forEach(m => {
+        const btn = document.getElementById(`btn-lang-${m}`);
+        if (btn) {
+          if (m === mode) {
+            btn.className = 'px-2 py-1 rounded text-[11px] transition-colors bg-zinc-800 text-white';
+          } else {
+            btn.className = 'px-2 py-1 rounded text-[11px] transition-colors text-zinc-400 hover:text-zinc-200';
+          }
+        }
+      });
+      if (mode === 'auto') {
+        const detected = getDetectedLanguage().toLowerCase();
+        const resolved = detected.startsWith('hu') ? 'hu' : 'en';
+        applyTranslations(resolved);
+        showToast(`AUTO resolved to ${resolved.toUpperCase()} (${detected})`);
+      } else {
+        applyTranslations(mode);
+        showToast(`Language set to ${mode.toUpperCase()}`);
+      }
+    }
+    // Clipboard helper using execCommand for iframe compatibility
+    function copyTextToClipboard(text, message) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(message || 'Copied to clipboard');
+      } catch (err) {
+        showToast('Copy failed — please select manually');
+      }
+    }
+    function copyBlock(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      copyTextToClipboard(el.innerHTML.trim(), `Copied [${elementId}] HTML`);
+    }
+    function copyEmail(email) {
+      copyTextToClipboard(email, `Email copied: ${email}`);
+    }
+    function copyAllTemplates() {
+      copyTextToClipboard(
+        'LEON // TEMPLATE_KIT — Single-file GitHub Pages template with commented GA4 slot.',
+        'Copied kit reference'
+      );
+    }
+    // Toast UI
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+    // Google Translate lazy loader
+    function toggleTranslate() {
+      const drawer = document.getElementById('translate-drawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden');
+      if (!translateLoaded && !drawer.classList.contains('hidden')) {
+        translateLoaded = true;
+        window.googleTranslateElementInit = function() {
+          new google.translate.TranslateElement(
+            { pageLanguage: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE },
+            'google_translate_element'
+          );
+        };
+        const script = document.createElement('script');
+        script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+        script.async = true;
+        document.body.appendChild(script);
+      }
+    }
+    // Initialize readout on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const detectedEl = document.getElementById('detected-lang');
+      if (detectedEl) {
+        detectedEl.textContent = getDetectedLanguage();
+      }
+    });
+  </script>
+</body>
+</html>
